@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rahelsimarmata77@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidElectionConfig(data) {
+      return data.keys().hasAll(['title', 'isOpen', 'minVoterTarget', 'requireToken', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'isOpen', 'minVoterTarget', 'requireToken', 'updatedAt'])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.isOpen is bool
+        && data.minVoterTarget is int && data.minVoterTarget >= 50 && data.minVoterTarget <= 10000
+        && data.requireToken is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCandidate(data) {
+      return data.keys().hasAll(['name', 'order', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'order', 'isActive', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.order is int && data.order >= 1 && data.order <= 1000
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVote(data) {
+      return data.keys().hasAll(['voterUid', 'candidateId', 'tokenCode', 'createdAt'])
+        && data.keys().hasOnly(['voterUid', 'candidateId', 'tokenCode', 'createdAt'])
+        && isValidId(data.voterUid)
+        && data.voterUid == request.auth.uid
+        && isValidId(data.candidateId)
+        && data.tokenCode is string && data.tokenCode.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVoterToken(data) {
+      return data.keys().hasAll(['code', 'used', 'usedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'used', 'usedByUid', 'createdAt', 'updatedAt'])
+        && isValidId(data.code) && data.code.size() >= 4 && data.code.size() <= 64
+        && data.used is bool
+        && data.usedByUid is string && data.usedByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Election singleton config
+    match /election/{configId} {
+      allow get: if isValidId(configId) && configId == 'config' && isVerifiedUser();
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && configId == 'config'
+        && isValidElectionConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'config'
+        && isValidElectionConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'isOpen', 'minVoterTarget', 'requireToken', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Presidential Candidates (voters see ONLY names)
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.isActive == true;
+      allow create: if isAdmin()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(candidateId)
+        && isValidCandidate(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'order', 'isActive', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(candidateId);
+    }
+
+    // Votes: 1 vote per voterUid. Voters CANNOT list or read results; only Admin can list.
+    match /votes/{voterUid} {
+      allow get: if isValidId(voterUid) && (isOwner(voterUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(voterUid)
+        && isOwner(voterUid)
+        && isValidVote(incoming())
+        && incoming().createdAt == request.time
+        && !exists(/databases/$(database)/documents/votes/$(voterUid))
+        && get(/databases/$(database)/documents/election/config).data.isOpen == true
+        && exists(/databases/$(database)/documents/candidates/$(incoming().candidateId))
+        && (
+          get(/databases/$(database)/documents/election/config).data.requireToken == false
+          || (
+            isValidId(incoming().tokenCode)
+            && incoming().tokenCode.size() >= 4
+            && get(/databases/$(database)/documents/voterTokens/$(incoming().tokenCode)).data.used == false
+            && getAfter(/databases/$(database)/documents/voterTokens/$(incoming().tokenCode)).data.used == true
+            && getAfter(/databases/$(database)/documents/voterTokens/$(incoming().tokenCode)).data.usedByUid == request.auth.uid
+          )
+        );
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(voterUid);
+    }
+
+    // Single-use Voter Tokens (optional token-gated mode for 50+ distributed codes)
+    match /voterTokens/{tokenCode} {
+      allow get: if isValidId(tokenCode) && (
+        isAdmin() ||
+        (isVerifiedUser() && (resource == null || resource.data.used == false))
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(tokenCode)
+        && isValidVoterToken(incoming())
+        && incoming().code == tokenCode
+        && incoming().used == false
+        && incoming().usedByUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(tokenCode)
+        && isValidVoterToken(incoming())
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedByUid', 'updatedAt'])
+        && (
+          isAdmin() || (
+            existing().used == false
+            && incoming().used == true
+            && incoming().usedByUid == request.auth.uid
+            && existsAfter(/databases/$(database)/documents/votes/$(request.auth.uid))
+          )
+        );
+      allow delete: if isAdmin() && isValidId(tokenCode);
+    }
+
+    // Delegated Admin Users
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isPrimaryAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isPrimaryAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+  }
+}
