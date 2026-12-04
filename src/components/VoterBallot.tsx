@@ -9,9 +9,7 @@ interface VoterBallotProps {
   candidates: Candidate[];
   hasVoted: boolean;
   loadingState: boolean;
-  isAdmin: boolean;
   onVoteRecorded: () => void;
-  onOpenAdmin?: () => void;
 }
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
@@ -22,9 +20,7 @@ export function VoterBallot({
   candidates,
   hasVoted,
   loadingState,
-  isAdmin,
   onVoteRecorded,
-  onOpenAdmin,
 }: VoterBallotProps) {
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [tokenInput, setTokenInput] = useState('');
@@ -33,6 +29,7 @@ export function VoterBallot({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const selectedCandidate = candidates.find((c) => c.id === selectedCandidateId) ?? null;
+  const receiptCode = voterId.slice(2, 10).toUpperCase();
 
   const handleRequestConfirm = () => {
     setErrorMessage(null);
@@ -80,14 +77,15 @@ export function VoterBallot({
 
   if (loadingState) {
     return (
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-white border border-stone-200 rounded-xl p-8 space-y-4 animate-pulse">
-          <div className="h-5 w-40 bg-stone-200 rounded" />
-          <div className="h-8 w-3/4 bg-stone-200 rounded" />
-          <div className="pt-4 space-y-3">
-            <div className="h-16 w-full bg-stone-100 rounded-lg" />
-            <div className="h-16 w-full bg-stone-100 rounded-lg" />
+      <div className="w-full max-w-lg mx-auto">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-4 animate-pulse">
+          <div className="h-4 w-36 bg-slate-200 rounded" />
+          <div className="h-7 w-4/5 bg-slate-200 rounded" />
+          <div className="pt-3 space-y-3">
+            <div className="h-14 w-full bg-slate-100 rounded-xl" />
+            <div className="h-14 w-full bg-slate-100 rounded-xl" />
           </div>
+          <div className="h-12 w-full bg-slate-200 rounded-xl mt-4" />
         </div>
       </div>
     );
@@ -95,25 +93,29 @@ export function VoterBallot({
 
   if (hasVoted) {
     return (
-      <div className="max-w-xl mx-auto">
-        <div className="bg-white border border-stone-200 rounded-xl p-8 md:p-10 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mb-5">
-            <Check className="w-6 h-6" strokeWidth={2.25} />
+      <div className="w-full max-w-lg mx-auto">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 text-center">
+          <div className="mx-auto w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mb-5">
+            <Check className="w-7 h-7" strokeWidth={2.5} />
           </div>
-          <p className="text-xs font-medium tracking-widest uppercase text-stone-500 mb-2">
-            Pemilihan Presiden KSPM TUP 2026/2027
+          <p className="text-xs font-medium text-slate-500 mb-2">
+            Pemilihan Presiden KSPM TUP · 2026/2027
           </p>
-          <h2 className="font-serif text-2xl md:text-3xl font-semibold text-stone-900 mb-3">
-            Suara Anda Telah Tercatat
-          </h2>
-          <p className="text-sm md:text-base text-stone-600 leading-relaxed max-w-md mx-auto">
-            Terima kasih telah berpartisipasi secara anonim. Setiap pemilih hanya memiliki satu hak suara, dan hasil perolehan suara bersifat rahasia serta hanya dapat dilihat oleh admin.
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
+            Suara Anda Telah Masuk
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+            Terima kasih telah berpartisipasi. Pilihan Anda tersimpan secara anonim dan hasil pemilihan hanya dapat dilihat oleh admin.
           </p>
-          <div className="mt-8 pt-6 border-t border-stone-200 flex items-center justify-center gap-2 text-xs text-stone-500">
-            <ShieldCheck className="w-4 h-4 text-stone-400" />
-            <span>Anonim · Satu pemilih satu suara</span>
-            <span aria-hidden="true">·</span>
-            <span>Hasil khusus admin</span>
+
+          <div className="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-slate-400" />
+              Anonim · 1 pemilih 1 suara
+            </span>
+            <span className="font-mono tabular-nums text-slate-400">
+              ID Bukti: {receiptCode}
+            </span>
           </div>
         </div>
       </div>
@@ -122,26 +124,17 @@ export function VoterBallot({
 
   if (!config || !config.isOpen) {
     return (
-      <div className="max-w-xl mx-auto">
-        <div className="bg-white border border-stone-200 rounded-xl p-8 md:p-10 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center mb-5">
+      <div className="w-full max-w-lg mx-auto">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center mb-5">
             <Lock className="w-5 h-5" />
           </div>
-          <h2 className="font-serif text-2xl font-semibold text-stone-900 mb-2">
-            Pemungutan Suara Sedang Ditutup
-          </h2>
-          <p className="text-sm text-stone-600 leading-relaxed max-w-md mx-auto">
-            Bilik suara Pemilihan Presiden KSPM TUP Periode 2026/2027 belum dibuka atau telah ditutup oleh panitia pemilihan.
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+            Pemungutan Suara Ditutup
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+            Pemilihan Presiden KSPM TUP Periode 2026/2027 sedang ditutup atau belum dibuka oleh panitia.
           </p>
-          {isAdmin && onOpenAdmin && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="mt-6 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Kelola di Panel Admin
-            </button>
-          )}
         </div>
       </div>
     );
@@ -149,48 +142,39 @@ export function VoterBallot({
 
   if (candidates.length === 0) {
     return (
-      <div className="max-w-xl mx-auto">
-        <div className="bg-white border border-stone-200 rounded-xl p-8 md:p-10 text-center">
-          <h2 className="font-serif text-2xl font-semibold text-stone-900 mb-2">
+      <div className="w-full max-w-lg mx-auto">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 text-center">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
             Daftar Kandidat Belum Tersedia
-          </h2>
-          <p className="text-sm text-stone-600 leading-relaxed max-w-md mx-auto">
-            Panitia pemilihan KSPM TUP belum menambahkan daftar nama kandidat Presiden untuk periode 2026/2027.
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+            Panitia pemilihan KSPM TUP belum menambahkan nama kandidat Presiden periode 2026/2027.
           </p>
-          {isAdmin && onOpenAdmin && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="mt-6 inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Tambah Kandidat di Panel Admin
-            </button>
-          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-8 text-center">
-        <p className="text-xs font-medium tracking-widest uppercase text-stone-500 mb-2">
-          Surat Suara Anonim · Periode 2026/2027
-        </p>
-        <h1 className="font-serif text-3xl md:text-4xl font-semibold text-stone-900 tracking-tight">
-          Pemilihan Presiden KSPM TUP
-        </h1>
-        <p className="mt-3 text-sm text-stone-600 max-w-lg mx-auto leading-relaxed">
-          Pilih satu nama kandidat di bawah ini. Pemungutan suara bersifat anonim tanpa login dan hanya dapat dikirim satu kali.
-        </p>
-      </div>
+    <div className="w-full max-w-lg mx-auto">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+        {/* Clean Card Header */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-2">
+            <span>KSPM TUP · Periode 2026/2027</span>
+            <span>Pilih 1 kandidat</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+            Pemilihan Presiden KSPM TUP
+          </h1>
+        </div>
 
-      <div className="bg-white border border-stone-200 rounded-xl p-6 md:p-8">
+        {/* Optional Single-Use Voter Token Field */}
         {config.requireToken && (
-          <div className="mb-6 pb-6 border-b border-stone-200">
+          <div className="mb-5 pb-5 border-b border-slate-100">
             <label
               htmlFor="voter-token"
-              className="block text-sm font-medium text-stone-800 mb-1.5"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
               Kode Token Pemilih
             </label>
@@ -205,15 +189,17 @@ export function VoterBallot({
               placeholder="Contoh: KSPM-2601"
               maxLength={64}
               disabled={confirming || submitting}
-              className="w-full px-4 py-2.5 text-sm font-mono uppercase tracking-wider text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#1E3A5F] transition-colors"
+              className="w-full px-4 py-2.5 text-sm font-mono uppercase tracking-wider text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-colors"
             />
-            <p className="mt-1.5 text-xs text-stone-500">
-              Masukkan kode token unik sekali pakai yang diberikan oleh panitia.
-            </p>
           </div>
         )}
 
-        <div role="radiogroup" aria-label="Daftar Nama Kandidat Presiden KSPM TUP" className="space-y-3">
+        {/* Tap-to-Select Candidate Names ONLY */}
+        <div
+          role="radiogroup"
+          aria-label="Daftar Nama Kandidat Presiden KSPM TUP"
+          className="space-y-3"
+        >
           {candidates.map((candidate) => {
             const isSelected = selectedCandidateId === candidate.id;
             return (
@@ -227,24 +213,28 @@ export function VoterBallot({
                   setSelectedCandidateId(candidate.id);
                   setErrorMessage(null);
                 }}
-                className={`w-full flex items-center justify-between gap-4 px-5 py-4 rounded-lg border text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] ${
+                className={`w-full flex items-center justify-between gap-4 px-4 py-4 rounded-xl border-2 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                   isSelected
-                    ? 'border-[#1E3A5F] bg-[#1E3A5F]/[0.04]'
-                    : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/70'
+                    ? 'border-[#2563EB] bg-[#2563EB]/[0.05]'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
                 }`}
               >
-                <span className="text-base md:text-lg font-medium text-stone-900">
+                <span
+                  className={`text-base font-semibold ${
+                    isSelected ? 'text-[#1E40AF]' : 'text-slate-800'
+                  }`}
+                >
                   {candidate.name}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                     isSelected
-                      ? 'border-[#1E3A5F] bg-[#1E3A5F]'
-                      : 'border-stone-300 bg-white'
+                      ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                      : 'border-slate-300 bg-white'
                   }`}
                 >
-                  {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+                  {isSelected && <Check className="w-3 h-3" strokeWidth={3} />}
                 </span>
               </button>
             );
@@ -254,41 +244,39 @@ export function VoterBallot({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-5 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800"
+            className="mt-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
           >
             {errorMessage}
           </div>
         )}
 
+        {/* Primary Action / Confirmation */}
         {!confirming ? (
-          <div className="mt-7 pt-6 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p className="text-xs text-stone-500">
-              1 pemilih hanya dapat memilih 1 kandidat.
-            </p>
+          <div className="mt-6">
             <button
               type="button"
               onClick={handleRequestConfirm}
               disabled={!selectedCandidate}
-              className="px-6 py-2.5 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] disabled:bg-stone-300 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full py-3.5 px-5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed rounded-xl transition-colors cursor-pointer"
             >
-              Kirim Pilihan
+              Kirim Suara
             </button>
           </div>
         ) : (
-          <div className="mt-7 pt-6 border-t border-stone-200">
-            <p className="text-sm text-stone-700 mb-4 leading-relaxed">
+          <div className="mt-6 pt-5 border-t border-slate-100">
+            <p className="text-sm text-slate-700 mb-4 leading-relaxed">
               Konfirmasi pilihan Anda:{' '}
-              <strong className="font-semibold text-stone-900">
+              <strong className="font-semibold text-slate-900">
                 {selectedCandidate?.name}
               </strong>
-              . Setelah dikirim, suara tidak dapat diubah atau diulang.
+              . Pilihan tidak dapat diubah setelah dikirim.
             </p>
-            <div className="flex items-center justify-end gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirming(false)}
-                className="px-4 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="py-2.5 px-4 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
               >
                 Batal
               </button>
@@ -296,13 +284,22 @@ export function VoterBallot({
                 type="button"
                 disabled={submitting}
                 onClick={handleSubmitVote}
-                className="px-5 py-2 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="py-2.5 px-4 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
               >
-                {submitting ? 'Menyimpan Suara...' : 'Konfirmasi & Kirim Suara'}
+                {submitting ? 'Mengirim...' : 'Ya, Kirim'}
               </button>
             </div>
           </div>
         )}
+
+        {/* Clean Card Footer */}
+        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5" />
+            Anonim & Rahasia
+          </span>
+          <span>1 pemilih · 1 suara</span>
+        </div>
       </div>
     </div>
   );

@@ -438,7 +438,7 @@ export function AdminDashboard({
             </div>
             <div className="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#1E3A5F] transition-all duration-300"
+                className="h-full bg-[#2563EB] transition-all duration-300"
                 style={{ width: `${targetProgress}%` }}
               />
             </div>
@@ -483,7 +483,7 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setActiveTab('candidates')}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer"
                 >
                   Kelola Kandidat
                 </button>
@@ -512,7 +512,7 @@ export function AdminDashboard({
                     </div>
                     <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#1E3A5F] transition-all duration-300"
+                        className="h-full bg-[#2563EB] transition-all duration-300"
                         style={{ width: `${item.percentage}%` }}
                       />
                     </div>
@@ -543,12 +543,12 @@ export function AdminDashboard({
                 minLength={2}
                 maxLength={100}
                 required
-                className="flex-1 px-4 py-2.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#1E3A5F]"
+                className="flex-1 px-4 py-2.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
               />
               <button
                 type="submit"
                 disabled={candidateBusy || newCandidateName.trim().length < 2}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Tambah Kandidat
@@ -579,12 +579,12 @@ export function AdminDashboard({
                           value={editingName}
                           onChange={(e) => setEditingName(e.target.value)}
                           maxLength={100}
-                          className="flex-1 px-3 py-1.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:border-[#1E3A5F]"
+                          className="flex-1 px-3 py-1.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:border-[#2563EB]"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveEditCandidate(c.id)}
-                          className="px-3 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] rounded-lg whitespace-nowrap cursor-pointer"
+                          className="px-3 py-1.5 text-xs font-medium text-white bg-[#2563EB] rounded-lg whitespace-nowrap cursor-pointer"
                         >
                           Simpan
                         </button>
@@ -689,7 +689,7 @@ export function AdminDashboard({
                 className={`px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   config?.isOpen
                     ? 'bg-stone-900 text-white hover:bg-stone-800'
-                    : 'bg-[#1E3A5F] text-white hover:bg-[#162D4C]'
+                    : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
                 }`}
               >
                 {config?.isOpen ? 'Tutup Bilik Suara' : 'Buka Bilik Suara'}
@@ -742,12 +742,12 @@ export function AdminDashboard({
                   max={10000}
                   value={targetInput}
                   onChange={(e) => setTargetInput(e.target.value)}
-                  className="w-28 px-3 py-2 text-sm font-mono tabular-nums text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:border-[#1E3A5F]"
+                  className="w-28 px-3 py-2 text-sm font-mono tabular-nums text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:border-[#2563EB]"
                 />
                 <button
                   type="submit"
                   disabled={settingsBusy}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Simpan Target
                 </button>
@@ -788,7 +788,7 @@ export function AdminDashboard({
                 type="button"
                 disabled={tokenBusy}
                 onClick={() => handleGenerateTokens()}
-                className="px-4 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {tokenBusy ? 'Membuat Token...' : 'Buat Token'}
               </button>

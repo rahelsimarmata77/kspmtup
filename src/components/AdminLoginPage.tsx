@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, Lock, X } from 'lucide-react';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import {
   ApiError,
   fetchAdminStatus,
@@ -7,17 +7,15 @@ import {
   setupAdminCredentials,
 } from '../api';
 
-interface AdminLoginModalProps {
-  open: boolean;
-  onClose: () => void;
+interface AdminLoginPageProps {
   onSuccess: (token: string, username: string) => void;
+  onBackToBallot: () => void;
 }
 
-export function AdminLoginModal({
-  open,
-  onClose,
+export function AdminLoginPage({
   onSuccess,
-}: AdminLoginModalProps) {
+  onBackToBallot,
+}: AdminLoginPageProps) {
   const [needsSetup, setNeedsSetup] = useState(false);
   const [checking, setChecking] = useState(true);
   const [username, setUsername] = useState('');
@@ -27,13 +25,9 @@ export function AdminLoginModal({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
     let active = true;
     setChecking(true);
     setError(null);
-    setUsername('');
-    setPassword('');
-    setShowPassword(false);
 
     fetchAdminStatus()
       .then((res) => {
@@ -51,9 +45,7 @@ export function AdminLoginModal({
     return () => {
       active = false;
     };
-  }, [open]);
-
-  if (!open) return null;
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,55 +73,38 @@ export function AdminLoginModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-login-title"
-      className="fixed inset-0 z-40 bg-stone-950/40 backdrop-blur-xs flex items-center justify-center px-4"
-    >
-      <div className="w-full max-w-md bg-white border border-stone-200 rounded-xl p-6 md:p-8 shadow-lg relative">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup dialog"
-          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        <div className="flex items-center gap-2.5 mb-2">
-          <div className="w-8 h-8 rounded-lg bg-[#1E3A5F]/10 text-[#1E3A5F] flex items-center justify-center">
+    <div className="w-full max-w-md mx-auto">
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="w-8 h-8 rounded-lg bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center">
             <Lock className="w-4 h-4" />
           </div>
-          <span className="text-xs font-medium tracking-widest uppercase text-stone-500">
-            Akses Panitia
+          <span className="text-xs font-medium text-slate-500">
+            Akses Khusus Admin · KSPM TUP
           </span>
         </div>
 
-        <h2
-          id="admin-login-title"
-          className="font-serif text-2xl font-semibold text-stone-900 mb-1.5"
-        >
+        <h1 className="text-2xl font-bold text-slate-900 mb-1.5">
           {needsSetup ? 'Aktivasi Akun Admin' : 'Masuk Admin'}
-        </h2>
-        <p className="text-xs text-stone-500 leading-relaxed mb-6">
+        </h1>
+        <p className="text-xs text-slate-500 leading-relaxed mb-6">
           {needsSetup
-            ? 'Tetapkan username dan password admin untuk mengamankan hasil pemilihan dan pengelolaan kandidat.'
-            : 'Masukkan username dan password admin untuk melihat hasil suara dan mengelola pemilihan.'}
+            ? 'Tetapkan username dan password admin untuk mengelola kandidat dan melihat hasil voting.'
+            : 'Masukkan username dan password admin untuk melihat hasil perolehan suara.'}
         </p>
 
         {checking ? (
           <div className="space-y-3 py-4 animate-pulse">
-            <div className="h-10 bg-stone-100 rounded-lg" />
-            <div className="h-10 bg-stone-100 rounded-lg" />
-            <div className="h-10 bg-stone-200 rounded-lg" />
+            <div className="h-10 bg-slate-100 rounded-xl" />
+            <div className="h-10 bg-slate-100 rounded-xl" />
+            <div className="h-11 bg-slate-200 rounded-xl" />
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="admin-username"
-                className="block text-xs font-medium text-stone-700 mb-1.5"
+                className="block text-xs font-medium text-slate-700 mb-1.5"
               >
                 Username Admin
               </label>
@@ -141,14 +116,14 @@ export function AdminLoginModal({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Masukkan username"
-                className="w-full px-3.5 py-2.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#1E3A5F]"
+                className="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs font-medium text-stone-700 mb-1.5"
+                className="block text-xs font-medium text-slate-700 mb-1.5"
               >
                 Password
               </label>
@@ -161,13 +136,13 @@ export function AdminLoginModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan password"
-                  className="w-full pl-3.5 pr-10 py-2.5 text-sm text-stone-900 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#1E3A5F]"
+                  className="w-full pl-3.5 pr-10 py-2.5 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -181,32 +156,31 @@ export function AdminLoginModal({
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800"
+                className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"
               >
                 {error}
               </div>
             )}
 
-            <div className="pt-2 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-5 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162D4C] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {submitting
-                  ? 'Memproses...'
-                  : needsSetup
-                  ? 'Aktifkan & Masuk'
-                  : 'Masuk'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
+            >
+              {submitting
+                ? 'Memproses...'
+                : needsSetup
+                ? 'Aktifkan & Masuk'
+                : 'Masuk Admin'}
+            </button>
+
+            <button
+              type="button"
+              onClick={onBackToBallot}
+              className="w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            >
+              Kembali ke Bilik Suara
+            </button>
           </form>
         )}
       </div>
